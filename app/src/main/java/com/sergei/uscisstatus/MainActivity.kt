@@ -35,7 +35,7 @@ class MainActivity : Activity() {
     private val expanded = mutableSetOf<String>()
     private var webShownByUser = false
 
-    private val dateFmt = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault())
+    private val dateFmt = SimpleDateFormat("MM/dd/yyyy h:mm a", Locale.US)
 
     private val MATCH = LinearLayout.LayoutParams.MATCH_PARENT
     private val WRAP = LinearLayout.LayoutParams.WRAP_CONTENT
@@ -58,7 +58,7 @@ class MainActivity : Activity() {
         bar.setPadding(dp(16), dp(10), dp(4), dp(10))
         bar.setBackgroundColor(Color.parseColor("#1F3A5F"))
         val title = TextView(this)
-        title.text = "USCIS статусы"
+        title.text = "USCIS Status"
         title.setTextColor(Color.WHITE)
         title.textSize = 20f
         title.typeface = Typeface.DEFAULT_BOLD
@@ -98,7 +98,7 @@ class MainActivity : Activity() {
         webHeader.setBackgroundColor(Color.parseColor("#E5E7EB"))
         webHeader.setPadding(dp(12), dp(4), dp(4), dp(4))
         val webTitle = TextView(this)
-        webTitle.text = "Сайт USCIS. Если появится проверка «я не робот» — пройди её здесь."
+        webTitle.text = "USCIS website. If a 'Verify you are human' check appears, complete it here."
         webTitle.textSize = 12f
         webTitle.setTextColor(Color.DKGRAY)
         webHeader.addView(webTitle, LinearLayout.LayoutParams(0, WRAP, 1f))
@@ -138,7 +138,7 @@ class MainActivity : Activity() {
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
 
-    private fun formatTime(ms: Long): String = if (ms <= 0) "ещё не проверялся" else dateFmt.format(Date(ms))
+    private fun formatTime(ms: Long): String = if (ms <= 0) "never" else dateFmt.format(Date(ms))
 
     // ================= refresh =================
 
@@ -150,7 +150,7 @@ class MainActivity : Activity() {
         val cases = store.load()
         if (cases.isEmpty()) {
             swipe.isRefreshing = false
-            toast("Сначала добавь номер кнопкой ＋")
+            toast("Add a receipt number first (＋ button)")
             return
         }
         swipe.isRefreshing = true
@@ -159,7 +159,7 @@ class MainActivity : Activity() {
         checker.checkAll(
             cases.map { it.receipt },
             onProgress = { i, total, msg ->
-                progressText.text = "Проверяю ${i + 1} из $total: $msg"
+                progressText.text = "Checking ${i + 1} of $total: $msg"
             },
             onResult = { receipt, res ->
                 store.applyResult(receipt, res)
@@ -167,7 +167,7 @@ class MainActivity : Activity() {
             },
             onDone = {
                 swipe.isRefreshing = false
-                progressText.text = "Обновлено: ${dateFmt.format(Date())}"
+                progressText.text = "Updated: ${dateFmt.format(Date())}"
                 if (!webShownByUser) webPanel.visibility = View.GONE
             }
         )
@@ -191,7 +191,7 @@ class MainActivity : Activity() {
         val cases = store.load()
         if (cases.isEmpty()) {
             val empty = TextView(this)
-            empty.text = "Список пуст.\n\nНажми ＋ вверху и добавь номер заявки (например IOE0123456789).\nПотом потяни список вниз или нажми ⟳, чтобы проверить статусы."
+            empty.text = "The list is empty.\n\nTap ＋ at the top to add a receipt number (e.g. IOE0123456789).\nThen pull the list down or tap ⟳ to check statuses."
             empty.textSize = 16f
             empty.setTextColor(Color.DKGRAY)
             empty.setPadding(dp(8), dp(32), dp(8), dp(8))
@@ -228,7 +228,7 @@ class MainActivity : Activity() {
         row.addView(name, LinearLayout.LayoutParams(0, WRAP, 1f))
         if (c.changed) {
             val badge = TextView(this)
-            badge.text = " ИЗМЕНИЛСЯ "
+            badge.text = " CHANGED "
             badge.textSize = 11f
             badge.typeface = Typeface.DEFAULT_BOLD
             badge.setTextColor(Color.WHITE)
@@ -257,7 +257,7 @@ class MainActivity : Activity() {
 
         // row 3: last check time
         val checked = TextView(this)
-        checked.text = "Последняя проверка: ${formatTime(c.checkedAt)}"
+        checked.text = "Last checked: ${formatTime(c.checkedAt)}"
         checked.textSize = 13f
         checked.setTextColor(Color.parseColor("#6B7280"))
         card.addView(checked)
@@ -265,7 +265,7 @@ class MainActivity : Activity() {
         // row 4: short status title
         if (c.title.isNotEmpty() || c.text.isNotEmpty()) {
             val st = TextView(this)
-            st.text = if (c.title.isNotEmpty()) c.title else "Статус получен (нажми, чтобы посмотреть)"
+            st.text = if (c.title.isNotEmpty()) c.title else "Status received (tap to view)"
             st.textSize = 15f
             st.typeface = Typeface.DEFAULT_BOLD
             st.setTextColor(Color.parseColor("#1F3A5F"))
@@ -275,7 +275,7 @@ class MainActivity : Activity() {
 
         if (c.error.isNotEmpty()) {
             val err = TextView(this)
-            err.text = "⚠ Последнее обновление не удалось: ${c.error}"
+            err.text = "⚠ Last refresh failed: ${c.error}"
             err.textSize = 13f
             err.setTextColor(Color.parseColor("#B91C1C"))
             err.setPadding(0, dp(6), 0, 0)
@@ -295,7 +295,7 @@ class MainActivity : Activity() {
             card.addView(divider, dlp)
 
             val full = TextView(this)
-            full.text = if (c.text.isNotEmpty()) c.text else "Ответа с сайта пока нет. Потяни список вниз или нажми ⟳."
+            full.text = if (c.text.isNotEmpty()) c.text else "No answer from the site yet. Pull the list down or tap ⟳."
             full.textSize = 15f
             full.setTextColor(Color.parseColor("#1F2937"))
             full.setLineSpacing(0f, 1.2f)
@@ -304,7 +304,7 @@ class MainActivity : Activity() {
 
             if (c.prevTitle.isNotEmpty()) {
                 val prev = TextView(this)
-                prev.text = "Предыдущий статус: ${c.prevTitle}"
+                prev.text = "Previous status: ${c.prevTitle}"
                 prev.textSize = 13f
                 prev.setTextColor(Color.parseColor("#6B7280"))
                 prev.setPadding(0, dp(8), 0, 0)
@@ -312,7 +312,7 @@ class MainActivity : Activity() {
             }
 
             val hint = TextView(this)
-            hint.text = "Долгое нажатие на карточку — переименовать или удалить"
+            hint.text = "Long-press the card to rename or delete"
             hint.textSize = 11f
             hint.setTextColor(Color.parseColor("#9CA3AF"))
             hint.setPadding(0, dp(10), 0, 0)
@@ -339,30 +339,30 @@ class MainActivity : Activity() {
         box.setPadding(dp(20), dp(8), dp(20), 0)
 
         val numInput = EditText(this)
-        numInput.hint = "Номер заявки, напр. IOE0123456789"
+        numInput.hint = "Receipt number, e.g. IOE0123456789"
         numInput.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
         box.addView(numInput)
 
         val labelInput = EditText(this)
-        labelInput.hint = "Название (необязательно), напр. I-765 жена"
+        labelInput.hint = "Name (optional), e.g. I-765 wife"
         labelInput.inputType = InputType.TYPE_CLASS_TEXT
         box.addView(labelInput)
 
         val dialog = AlertDialog.Builder(this)
-            .setTitle("Добавить номер")
+            .setTitle("Add receipt number")
             .setView(box)
-            .setPositiveButton("Добавить", null)
-            .setNegativeButton("Отмена", null)
+            .setPositiveButton("Add", null)
+            .setNegativeButton("Cancel", null)
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val rn = numInput.text.toString().uppercase(Locale.US).replace(Regex("[^A-Z0-9]"), "")
                 if (!Regex("^[A-Z]{3}[0-9]{10}$").matches(rn)) {
-                    numInput.error = "Нужно 3 буквы и 10 цифр, например IOE0123456789"
+                    numInput.error = "Must be 3 letters and 10 digits, e.g. IOE0123456789"
                     return@setOnClickListener
                 }
                 if (!store.add(rn, labelInput.text.toString().trim())) {
-                    numInput.error = "Этот номер уже есть в списке"
+                    numInput.error = "This number is already in the list"
                     return@setOnClickListener
                 }
                 dialog.dismiss()
@@ -375,7 +375,7 @@ class MainActivity : Activity() {
     private fun showItemMenu(c: CaseItem) {
         AlertDialog.Builder(this)
             .setTitle(c.receipt)
-            .setItems(arrayOf("Переименовать", "Удалить")) { _, which ->
+            .setItems(arrayOf("Rename", "Delete")) { _, which ->
                 if (which == 0) showRenameDialog(c) else confirmDelete(c)
             }
             .show()
@@ -384,30 +384,30 @@ class MainActivity : Activity() {
     private fun showRenameDialog(c: CaseItem) {
         val input = EditText(this)
         input.setText(c.label)
-        input.hint = "Название"
+        input.hint = "Name"
         val box = LinearLayout(this)
         box.setPadding(dp(20), dp(8), dp(20), 0)
         box.addView(input, LinearLayout.LayoutParams(MATCH, WRAP))
         AlertDialog.Builder(this)
-            .setTitle("Название для ${c.receipt}")
+            .setTitle("Name for ${c.receipt}")
             .setView(box)
-            .setPositiveButton("Сохранить") { _, _ ->
+            .setPositiveButton("Save") { _, _ ->
                 store.rename(c.receipt, input.text.toString().trim())
                 render()
             }
-            .setNegativeButton("Отмена", null)
+            .setNegativeButton("Cancel", null)
             .show()
     }
 
     private fun confirmDelete(c: CaseItem) {
         AlertDialog.Builder(this)
-            .setTitle("Удалить ${c.receipt}?")
-            .setPositiveButton("Удалить") { _, _ ->
+            .setTitle("Delete ${c.receipt}?")
+            .setPositiveButton("Delete") { _, _ ->
                 store.remove(c.receipt)
                 expanded.remove(c.receipt)
                 render()
             }
-            .setNegativeButton("Отмена", null)
+            .setNegativeButton("Cancel", null)
             .show()
     }
 }

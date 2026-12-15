@@ -109,7 +109,7 @@ class StatusChecker(private val web: WebView) {
         challengeSeen = false
         token++
         val t = token
-        progress("открываю сайт")
+        progress("opening the site")
         web.loadUrl(START_URL)
         schedulePoll(t, 2000)
     }
@@ -133,9 +133,9 @@ class StatusChecker(private val web: WebView) {
         val limit = if (challengeSeen) CHALLENGE_TIMEOUT_MS else TIMEOUT_MS
         if (elapsed > limit) {
             val msg = if (challengeSeen)
-                "Сайт не пропустил проверку «я не робот». Нажми 🌐 и попробуй пройти её вручную."
+                "The site did not pass the 'Verify you are human' check. Tap 🌐 and try to complete it by hand."
             else
-                "Сайт не ответил вовремя. Попробуй обновить ещё раз."
+                "The site did not answer in time. Try refreshing again."
             finish(CheckResult(ok = false, error = msg))
             return
         }
@@ -162,22 +162,22 @@ class StatusChecker(private val web: WebView) {
                 }
                 "challenge" -> {
                     challengeSeen = true
-                    progress("сайт просит проверку «я не робот» — если нужно, пройди её внизу")
+                    progress("the site shows a 'Verify you are human' check, complete it below if needed")
                     schedulePoll(t, 1500)
                 }
                 "form" -> {
                     if (submits == 0 || (now() - lastSubmitAt > 20_000 && submits < 3)) {
                         submits++
                         lastSubmitAt = now()
-                        progress("ввожу номер")
+                        progress("entering the number")
                         web.evaluateJavascript(submitJs(current), null)
                     } else {
-                        progress("жду ответ сайта")
+                        progress("waiting for the site")
                     }
                     schedulePoll(t, 1000)
                 }
                 else -> {
-                    progress("загружаю страницу")
+                    progress("loading the page")
                     schedulePoll(t, 1000)
                 }
             }

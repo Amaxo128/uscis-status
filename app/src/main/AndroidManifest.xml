@@ -5,7 +5,7 @@
 
     <application
         android:allowBackup="true"
-        android:label="USCIS статусы"
+        android:label="USCIS Status"
         android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
         <activity
             android:name=".MainActivity"

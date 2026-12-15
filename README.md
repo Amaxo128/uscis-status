@@ -1,37 +1,37 @@
-# USCIS статусы — Android-приложение
+# USCIS Status — Android app
 
-Хранит список номеров заявок USCIS (receipt numbers) и по кнопке проверяет их статус
-на официальной странице https://egov.uscis.gov/.
+Keeps a list of USCIS receipt numbers and, on refresh, checks their status
+on the official page https://egov.uscis.gov/.
 
-## Как пользоваться
-- **＋** — добавить номер (3 буквы + 10 цифр, например IOE0123456789) и название по желанию.
-- **⟳** или потянуть список вниз — проверить все номера по очереди.
-- Карточка в свёрнутом виде: название, номер, **дата и время последней проверки**, заголовок статуса.
-- **Нажатие на карточку** — развернуть и увидеть полный последний ответ сайта (с датами).
-- Если статус поменялся — карточка в оранжевой рамке с меткой **ИЗМЕНИЛСЯ**,
-  в развёрнутом виде виден предыдущий статус. Метка пропадает, когда откроешь карточку.
-- **Долгое нажатие** — переименовать или удалить.
-- **🌐** — показать/скрыть сайт USCIS. Во время проверки сайт виден внизу экрана:
-  если там появится проверка «я не робот», её нужно пройти пальцем, дальше приложение продолжит само.
+## Download
+Latest APK: https://github.com/Amaxo128/uscis-status/releases/download/latest/uscis-status.apk
 
-## Как собрать APK (через GitHub, ничего ставить не нужно)
-1. На github.com создай новый репозиторий, например `uscis-status` (можно приватный).
-2. Залей туда все файлы из этого архива (Add file → Upload files, перетащить содержимое папки,
-   включая папку `.github`). Или через git:
-   ```
-   git init && git add . && git commit -m "first version"
-   git branch -M main
-   git remote add origin https://github.com/Amaxo128/uscis-status.git
-   git push -u origin main
-   ```
-3. Открой вкладку **Actions** — там запустится сборка "Build APK" (~3–5 минут).
-4. Когда она станет зелёной, APK будет в **Releases → latest → uscis-status.apk**.
-   Открой эту страницу на телефоне, скачай APK и установи
-   (Android попросит разрешить установку из этого источника).
+Open the link on your phone, download the file and install it
+(Android will ask you to allow installs from your browser; Play Protect may warn
+because the app is not from the Play Store — choose "Install anyway").
 
-Каждый новый push пересобирает APK. Ключ подписи зафиксирован (`app/debug.keystore`),
-поэтому новая версия ставится поверх старой и список номеров сохраняется.
+## How to use
+- **＋** — add a receipt number (3 letters + 10 digits, e.g. IOE0123456789) and an optional name.
+- **⟳** or pull the list down — check all numbers one by one.
+- Collapsed card: name, receipt number, **date and time of the last check**, status title.
+- **Tap a card** — expand it to see the full last answer from the site (with dates).
+- When a status changes, the card gets an orange border and a **CHANGED** label;
+  the expanded card also shows the previous status. The label goes away when you open the card.
+- **Long-press** a card — rename or delete it.
+- **🌐** — show/hide the USCIS website. While checking, the site is shown at the bottom of the screen:
+  if a "Verify you are human" check appears, complete it with your finger and the app will continue.
 
-## Если что-то не работает
-Сайт USCIS иногда меняет страницу. Если статус не читается — нажми 🌐, посмотри, что показывает сайт,
-и пришли скриншот: поправлю поиск поля ввода / текста ответа в `StatusChecker.kt`.
+## How it works
+The app opens the official USCIS page in a built-in browser (WebView), types the receipt number,
+presses "Check Status" and reads the answer text. A real browser engine is used because the site
+has bot protection that blocks plain HTTP requests. Receipt numbers are stored only on the phone.
+
+## Build
+Every push to this repository builds the APK with GitHub Actions
+(`.github/workflows/build.yml`) and publishes it to **Releases → latest**.
+The signing key is fixed (`app/debug.keystore`), so a new version installs over the old one
+and the saved list stays.
+
+## If something stops working
+The USCIS site sometimes changes its page. If the status is not read, tap 🌐, look at what the site shows,
+and update the field/answer detection in `app/src/main/java/com/sergei/uscisstatus/StatusChecker.kt`.
