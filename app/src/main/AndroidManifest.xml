@@ -5,6 +5,8 @@
 
     <application
         android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:label="USCIS Status"
         android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
         <activity
